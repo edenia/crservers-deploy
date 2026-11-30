@@ -83,12 +83,16 @@ PHP
 
 # shellcheck disable=SC2016 # PHP variables, not shell
 port=$(php -r '$s = stream_socket_server("tcp://127.0.0.1:0"); echo explode(":", stream_socket_get_name($s, false))[1];')
-php -S "127.0.0.1:$port" -t "$site/html" > "$tmp/server.log" 2>&1 &
+# OPcache off: the config file is rewritten between requests and must be read fresh every time.
+php -d opcache.enable=0 -S "127.0.0.1:$port" -t "$site/html" > "$tmp/server.log" 2>&1 &
 server_pid=$!
 for _ in $(seq 1 50); do
   if curl -s -o /dev/null "http://127.0.0.1:$port/contact.php"; then break; fi
   sleep 0.1
 done
+if ! kill -0 "$server_pid" 2>/dev/null; then
+  echo "FAIL: the PHP test server did not start on port $port"; cat "$tmp/server.log"; exit 1
+fi
 
 ua='ClientDetailsTest/1.0'
 submit() { # $1 = name of the case; saves the body as $tmp/body-$1.txt
@@ -149,7 +153,7 @@ fi
 # The per-IP rate limit does not depend on the setting: all four sends above were counted for this IP.
 # shellcheck disable=SC2016 # PHP variables, not shell
 rate_count() { php -r '$j = json_decode(file_get_contents($argv[1]), true); echo count($j["success"]) . "/" . count($j["attempts"]);' "$1"; }
-rate_file=$(find "$site/html/.rate-limit" -name 'rl-*.json' 2>/dev/null | head -1)
+rate_file=$(find "$site/html/.rate-limit" -name 'rl-*.json' 2>/dev/null | head -1 || true)
 if [ -n "$rate_file" ] && [ "$(rate_count "$rate_file")" = 4/4 ]; then
   echo "ok:   the per-IP rate limit counted every send, including the one without client details"
 else
