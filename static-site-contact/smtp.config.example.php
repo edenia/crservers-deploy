@@ -50,6 +50,14 @@ return [
     'default_mail_subject' => 'Website form submission',
 
     /**
+     * When false (the literal boolean, not the string 'false'), the email leaves out the visitor's
+     * IP address and browser User-Agent. The submitted fields are unchanged. The IP is still used
+     * for the rate limit and for Turnstile verification; this only changes what is emailed.
+     * Config file only (no env var).
+     */
+    'include_client_details' => true,
+
+    /**
      * Rate limits: per visitor IP (see resolve_client_ip). Site bucket defaults to this install path.
      * Optional overrides:
      *   trust_cloudflare_ip — use CF-Connecting-IP when REMOTE_ADDR is a Cloudflare edge (default true)

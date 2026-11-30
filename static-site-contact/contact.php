@@ -11,6 +11,7 @@ declare(strict_types=1);
  *
  * Every submitted field (except reserved / honeypots) is emailed as key: value lines.
  * Reply-To is taken from the visitor’s email (see reply_to_field / auto-detect below).
+ * The email also carries the visitor's IP and User-Agent unless the config sets include_client_details => false.
  *
  * SMTP and mail routing:
  * - Prefer environment variables for secrets (SMTP_HOST, SMTP_USER, SMTP_PASSWORD, MAIL_TO, …).
@@ -682,13 +683,16 @@ foreach (['subject', '_subject', 'mail_subject'] as $sk) {
 $defaultSub = isset($cfg['default_mail_subject']) ? trim((string) $cfg['default_mail_subject']) : 'Website form submission';
 $subject = $subjectField !== '' ? truncate_utf8($subjectField, 200) : $defaultSub;
 
-$bodyLines = [
-    '--- Form submission ---',
-    'IP: ' . $ip,
-    'UA: ' . (string) ($_SERVER['HTTP_USER_AGENT'] ?? ''),
-    '',
-    '--- Fields ---',
-];
+// include_client_details => false leaves the visitor's IP and browser out of the email. Only the body
+// changes: $ip is still used above for the rate limit and Turnstile.
+$includeClientDetails = !isset($cfg['include_client_details']) || $cfg['include_client_details'] !== false;
+$bodyLines = ['--- Form submission ---'];
+if ($includeClientDetails) {
+    $bodyLines[] = 'IP: ' . $ip;
+    $bodyLines[] = 'UA: ' . (string) ($_SERVER['HTTP_USER_AGENT'] ?? '');
+    $bodyLines[] = '';
+}
+$bodyLines[] = '--- Fields ---';
 foreach ($fields as $k => $v) {
     $bodyLines[] = $k . ': ' . ($v !== '' ? $v : '—');
 }

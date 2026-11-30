@@ -49,6 +49,8 @@ ssh USER@HOST 'cd ~/DOMAIN/html && chmod +x install-on-server.sh && bash install
 
 - **Phone-only forms.** `require_reply_email` is `true` by default, so a submission without a valid `email` field (or the field named in `reply_to_field`) is rejected. For forms that only ask for a phone number, set `'require_reply_email' => false` in `smtp.config.php`.
 
+- **Visitor IP and browser in the email.** Each email starts with the visitor's `IP:` and `UA:` (User-Agent) lines. For a site that must not receive them (for example after a privacy review), set `'include_client_details' => false` in that site's `smtp.config.php`. It must be the boolean `false`, and there is no env var for it. The submitted fields are unchanged. This only changes the email: the IP is still used for the per-IP rate limit and sent to Cloudflare for Turnstile verification.
+
 ## Smoke test
 
 After install and config, post a test submission. Use the site's real field names. Any non-honeypot field gets emailed.

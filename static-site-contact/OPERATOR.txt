@@ -15,6 +15,9 @@ What it does
   **multipart**, or **`application/json`** (flat object or `{ "fields": {…}, … }`).
 - Emails **one line per field** (`key: value`). Reserved: honeypots, captcha tokens,
   keys starting with `__`.
+- Above the fields, the email shows the visitor's **IP address** and browser **User-Agent**.
+  Set `'include_client_details' => false` in `smtp.config.php` to leave both out (config
+  file only, no env var). The IP is still used for the rate limit and Turnstile.
 - **Reply-To** = first valid email found: optional `reply_to_field` in config, else
   fields named `email`, `e-mail`, `mail`, …, else any value that looks like an email.
 - **Subject**: optional field `subject` (or `_subject` / `mail_subject`) — removed from
