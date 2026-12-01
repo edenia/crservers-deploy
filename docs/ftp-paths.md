@@ -1,5 +1,7 @@
 # InterWorx / crservers FTP paths
 
+[← Documentation](README.md)
+
 On **InterWorx** shared hosting, the FTP user is usually **chrooted to the account home** (e.g. `/home/ACCOUNT/`). [FTP-Deploy-Action](https://github.com/SamKirkland/FTP-Deploy-Action) treats `FTP_REMOTE_PATH` as **relative to that FTP root**, not as an absolute path on the server.
 
 ## Use a relative path (required)

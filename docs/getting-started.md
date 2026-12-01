@@ -1,6 +1,8 @@
 # Getting started
 
-Customer repos should set **`packageManager`** in `package.json` (for example `"packageManager": "pnpm@9.15.9"`). `pnpm/action-setup` reads that field and no separate pnpm version is passed from the workflow (avoids mismatch with a pinned major in CI).
+[← Documentation](README.md)
+
+This page takes a repository from nothing to a working deploy. For a PHP app, read it first and then [Backend code (PHP)](backend-php.md).
 
 ## Usage (customer repository)
 
@@ -106,6 +108,9 @@ On `push`, those comparisons are false because the inputs are absent.
 ```
 
 Available starting with the `ftp_log_level` input (not present in workflow revisions before it was added — pin a tag that includes it). Revert to the default (or omit the input) once you have the log you need, since verbose logging prints the full FTP transcript on every run.
+> [!NOTE]
+> Customer repos should set **`packageManager`** in `package.json` (for example `"packageManager": "pnpm@9.15.9"`). `pnpm/action-setup` reads that field and no separate pnpm version is passed from the workflow (avoids mismatch with a pinned major in CI).
+
 ## New site checklist (customer repo)
 
 Use this when onboarding a new static or Next.js customer repository.

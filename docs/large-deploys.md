@@ -1,5 +1,7 @@
 # Large deploys
 
+[← Documentation](README.md)
+
 FTPS sends 50 to 120 files a minute on iwx41, depending on how far GitHub's runner is from the server, because each file needs several round trips and its own encrypted data connection. A change to 12,000 pages takes 100 to 240 minutes. The estimates below assume the slow end, 60 files a minute.
 
 FTP-Deploy-Action saves its sync state only when it finishes. Above about 10 minutes of estimated upload (600 files, or fewer with large files), the workflow therefore sends the change first, over one FTP session, and saves the state on the server every 250 files:

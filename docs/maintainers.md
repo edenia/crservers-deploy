@@ -1,10 +1,18 @@
-# Publishing (Edenia)
+# Maintainers
+
+[← Documentation](README.md)
+
+Notes for the people who publish this repository. If you only use the workflow, you do not need this page.
+
+To release, see [Versioning](versioning.md).
+
+## Publishing (Edenia)
 
 Canonical remote:
 
 `git@github.com:edenia/crservers-deploy.git`
 
-## Repo already exists on GitHub (empty or with a README)
+### Repo already exists on GitHub (empty or with a README)
 
 From your local clone of this directory:
 
@@ -20,7 +28,7 @@ git tag v2 && git push origin v2
 
 If GitHub created a first commit (for example a default `README.md`) and `git push` is rejected, run `git fetch origin` and either merge with `git pull origin main --allow-unrelated-histories` and resolve conflicts, or coordinate with your team before any force push.
 
-## Create the repo from scratch with GitHub CLI
+### Create the repo from scratch with GitHub CLI
 
 ```bash
 cd crservers-deploy

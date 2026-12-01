@@ -1,5 +1,7 @@
 # Troubleshooting
 
+[← Documentation](README.md)
+
 | Symptom | Likely cause |
 |---------|----------------|
 | Actions deploy succeeds; live URL still shows crservers “Test Page” | Wrong `FTP_REMOTE_PATH` (wrong folder or absolute path) |

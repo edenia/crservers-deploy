@@ -1,5 +1,7 @@
 # Security
 
+[← Documentation](README.md)
+
 - **FTPS only, certificate verified.** The default is `ftps` with `ftp_security: strict` (before v1.5.0 the certificate wasn't checked). `ftp` sends the password unencrypted, logs a warning, and will be refused in a future major version. Use the node hostname as `FTP_HOST` (see [FTPS hostname and certificate](getting-started.md#ftps-hostname-and-certificate)).
 - **Private sync state.** FTP-Deploy-Action keeps a list of every deployed file with its hash on the server. Since v2.0.2 it's named `.htcrservers-deploy-state.json`, which Apache never serves; the first v2.0.2 deploy moves an existing public `.ftp-deploy-sync-state.json` to the new name (no full re-upload) and deletes it. Dry runs don't touch the server, so a dry run before that first real deploy shows a full upload.
 - **Actions pinned by commit SHA** (Dependabot keeps them current), and gitleaks verified by SHA-256 before it runs.
@@ -16,3 +18,7 @@
   </FilesMatch>
   RedirectMatch 404 ^/vendor/
   ```
+
+## Reporting a security problem
+
+Do not open a public issue. [Contact CR Servers](https://crservers.com/contact) directly.

@@ -1,5 +1,7 @@
 # Recommended `public/.htaccess` (Next static export)
 
+[← Documentation](README.md)
+
 Commit this next to your app as **`public/.htaccess`** so it is copied into **`out/.htaccess`** on build. Directives are wrapped in **`IfModule`** so missing modules do not break the site.
 
 ```apache

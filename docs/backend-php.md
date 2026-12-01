@@ -1,5 +1,7 @@
 # Backend code (PHP)
 
+[← Documentation](README.md)
+
 CR Servers Deploy is the preferred way to put server code (a PHP app, an API) on CR Servers hosting. AI Connect stays static-only on purpose. Code lives in Git, every change can be reviewed, and the FTP password stays in GitHub.
 
 ## Caller workflow

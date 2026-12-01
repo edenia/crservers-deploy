@@ -1,4 +1,6 @@
-## Callable workflow inputs (defaults)
+# Callable workflow inputs (defaults)
+
+[← Documentation](README.md)
 
 | Input | Default | Notes |
 |-------|---------|--------|
