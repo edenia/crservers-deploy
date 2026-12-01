@@ -11,6 +11,8 @@ declare(strict_types=1);
  *
  * Every submitted field (except reserved / honeypots) is emailed as key: value lines.
  * Reply-To is taken from the visitor’s email (see reply_to_field / auto-detect below).
+ * Rate-limit files (.rate-limit/, one per visitor IP, named with a hash of it) are deleted once they are
+ * an hour old, when a later submission arrives (see rate_cleanup_stale_files).
  * The email also carries the visitor's IP and User-Agent unless the config sets include_client_details => false.
  *
  * SMTP and mail routing:
@@ -326,6 +328,40 @@ function rate_limit_file_path(string $clientIp, array $cfg): string
 }
 
 /**
+ * Deletes rate-limit files that nobody has written to for a full window. Every time in such a file has
+ * expired, so it no longer limits anything and only keeps a hash of a visitor's IP on disk.
+ * Runs when a submission arrives, at most once every $everySeconds (the marker file's mtime), so a busy
+ * form does not scan the folder on every request. A form that gets no submissions cleans nothing.
+ * Best effort: a failure here is ignored and never blocks the submission.
+ */
+function rate_cleanup_stale_files(string $dir, int $now, int $window, int $everySeconds = 600): void
+{
+    $marker = $dir . '/.last-cleanup';
+    $last = @filemtime($marker);
+    if ($last !== false && $last > $now - $everySeconds) {
+        return;
+    }
+    if (!@touch($marker, $now)) {
+        return;
+    }
+    $handle = @opendir($dir);
+    if ($handle === false) {
+        return;
+    }
+    while (($name = readdir($handle)) !== false) {
+        if (!str_starts_with($name, 'rl-') || !str_ends_with($name, '.json')) {
+            continue;
+        }
+        $path = $dir . '/' . $name;
+        $mtime = @filemtime($path);
+        if ($mtime !== false && $mtime <= $now - $window) {
+            @unlink($path);
+        }
+    }
+    closedir($handle);
+}
+
+/**
  * Non-empty getenv overrides $cfg keys (SMTP secrets from hosting / injectors).
  *
  * @param array<string, mixed> $cfg
@@ -607,6 +643,7 @@ $now = time();
 $window = 3600;
 $maxAttemptsPerWindow = 40;
 $maxSuccessPerWindow = 8;
+rate_cleanup_stale_files(dirname($rateFile), $now, $window);
 rate_update_locked($rateFile, $now, $window, static function (array &$rate) use (
     $now,
     $maxAttemptsPerWindow,
