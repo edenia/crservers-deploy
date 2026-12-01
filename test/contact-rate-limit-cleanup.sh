@@ -188,6 +188,20 @@ else
   echo "FAIL: $(count_bulk) backlog files are left after the second pass"; fails=$((fails + 1))
 fi
 
+# Exactly at the cap with only a fresh file left: the pass is complete, so the next one waits 10 minutes.
+# shellcheck disable=SC2016 # PHP variables, not shell
+php -r 'for ($i = 0; $i < 2000; $i++) { $f = $argv[1] . "/rl-bulk-" . $i . ".json"; file_put_contents($f, "{}"); touch($f, time() - 90000); }' "$rl"
+age "$rl/.last-cleanup" 700
+submit cap-exact
+stale_file rl-site-ffff.json 90000
+submit cap-exact-next
+if [ "$(count_bulk)" = 0 ] && [ -e "$rl/rl-site-ffff.json" ]; then
+  echo "ok:   a pass that deleted everything stale does not re-arm itself"
+else
+  echo "FAIL: after a complete pass at the cap, the next submission cleaned again"; fails=$((fails + 1))
+fi
+rm -f "$rl/rl-site-ffff.json"
+
 # A folder the cleanup cannot write to never blocks a submission (skipped when running as root).
 if [ "$(id -u)" != 0 ]; then
   stale_file rl-site-eeee.json 90000
