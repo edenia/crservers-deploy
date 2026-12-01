@@ -334,8 +334,9 @@ function rate_limit_file_path(string $clientIp, array $cfg): string
  * mtime), so a busy form does not scan the folder on every request. A form that gets no such submission
  * cleans nothing.
  * One pass deletes at most $maxDeletes files and stops after about a second, so a large backlog (an
- * install that predates this cleanup) cannot make a visitor's request time out; a pass that stopped
- * early leaves the marker due, and the next submission carries on.
+ * install that predates this cleanup) cannot make a visitor's request time out. A pass that hit the
+ * cap with stale files left leaves the marker due, and the next submission carries on; a pass that ran
+ * out of time waits the normal interval.
  * Best effort: a failure here is ignored and never blocks the submission.
  */
 function rate_cleanup_stale_files(
@@ -362,23 +363,32 @@ function rate_cleanup_stale_files(
     }
     $deadline = microtime(true) + 1.0;
     $deleted = 0;
-    $finished = true;
+    $moreToDelete = false;
     while (($name = readdir($handle)) !== false) {
         if (!str_starts_with($name, 'rl-') || !str_ends_with($name, '.json')) {
             continue;
         }
-        if ($deleted >= $maxDeletes || microtime(true) > $deadline) {
-            $finished = false;
+        if (microtime(true) > $deadline) {
             break;
         }
         $path = $dir . '/' . $name;
         $mtime = @filemtime($path);
-        if ($mtime !== false && $mtime <= $now - $window && @unlink($path)) {
+        if ($mtime === false || $mtime > $now - $window) {
+            continue;
+        }
+        if ($deleted >= $maxDeletes) {
+            $moreToDelete = true;
+            break;
+        }
+        if (@unlink($path)) {
             $deleted++;
         }
     }
     closedir($handle);
-    if (!$finished) {
+    // Carry on at the next submission only when this pass hit the cap with stale files still left. A pass
+    // that ran out of time waits the normal interval: during a flood from many addresses the folder is
+    // full of fresh files, and scanning it again on every request would make the flood worse.
+    if ($moreToDelete) {
         @touch($marker, $now - $everySeconds);
     }
 }
