@@ -6,6 +6,17 @@ Notes for the people who publish this repository. If you only use the workflow, 
 
 To release, see [Versioning](versioning.md).
 
+## This repository is public: no customer details
+
+Everything here can be read by anyone, and a commit message or pull request description cannot be cleaned up afterwards. Never name a customer, a customer's domain, a hosting account or a customer's site in:
+
+- commit messages, branch names and tags
+- pull request titles, descriptions and review comments
+- issues
+- docs, code comments, tests and fixtures
+
+Write `example.com`, `ACCOUNT`, `DOMAIN` or "a customer site" instead. If a fix came out of one customer's problem, describe the problem, not the customer. Details that identify a customer belong in the support ticket.
+
 ## Publishing (Edenia)
 
 Canonical remote:
