@@ -118,7 +118,7 @@ More in [Deploy and AI Connect on the same site](docs/ai-connect.md).
 
 ## Versions
 
-Pin the major tag: `@v2`. It moves to each compatible release, so you get fixes without editing your workflow. Callers still on `@v1` keep working; see [Upgrading from v1](docs/versioning.md#upgrading-from-v1).
+Pin the major tag: `@v2`. It moves to each compatible release, so you get fixes without editing your workflow. What changed in each version is on the [releases page](https://github.com/edenia/crservers-deploy/releases). Callers still on `@v1` keep working; see [Upgrading from v1](docs/versioning.md#upgrading-from-v1).
 
 ## Help
 
