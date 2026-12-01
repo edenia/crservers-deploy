@@ -11,8 +11,8 @@ declare(strict_types=1);
  *
  * Every submitted field (except reserved / honeypots) is emailed as key: value lines.
  * Reply-To is taken from the visitor’s email (see reply_to_field / auto-detect below).
- * Rate-limit files (.rate-limit/, one per visitor IP, named with a hash of it) are deleted once they are
- * an hour old, when a later submission arrives (see rate_cleanup_stale_files).
+ * Rate-limit files (.rate-limit/, one per visitor IP, named with a hash of it) are deleted when a later
+ * submission arrives an hour or more after their last write (see rate_cleanup_stale_files).
  * The email also carries the visitor's IP and User-Agent unless the config sets include_client_details => false.
  *
  * SMTP and mail routing:
