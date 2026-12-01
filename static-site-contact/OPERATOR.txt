@@ -70,7 +70,7 @@ Front-end / v0
 Limits (abuse control)
 ----------------------
 - Up to **50** fields, **100** char keys, **8000** char values, **200k** char total body.
-- **Per-IP rate limit:** up to **40 POST attempts** per hour and **8 successful sends** per hour (file-locked updates). Counters live in **`.rate-limit/`** next to `contact.php` (scoped by install path or `rate_limit_site_id`). Behind **Cloudflare**, visitor IP uses **CF-Connecting-IP** only when **REMOTE_ADDR** is a Cloudflare edge IP.
+- **Per-IP rate limit:** up to **40 POST attempts** per hour and **8 successful sends** per hour (file-locked updates). Counters live in **`.rate-limit/`** next to `contact.php` (scoped by install path or `rate_limit_site_id`). Each counter file is named with a SHA-256 hash of the visitor IP and holds only timestamps. A file not written to for an hour is deleted the next time the form gets a submission that passes the honeypot check (the check runs at most every 10 minutes, and one pass deletes at most 2000 files). A form with no such submissions cleans nothing, so a site that needs a hard deadline still needs a scheduled job. Behind **Cloudflare**, visitor IP uses **CF-Connecting-IP** only when **REMOTE_ADDR** is a Cloudflare edge IP.
 
 Spam hardening (recommended)
 ----------------------------
