@@ -170,4 +170,32 @@ else
   echo "FAIL: the sender's own stale file was not reset"; fails=$((fails + 1))
 fi
 
+# A large backlog is cleared 2000 files per pass, and a pass that stopped early does not wait 10 minutes.
+# shellcheck disable=SC2016 # PHP variables, not shell
+php -r 'for ($i = 0; $i < 2100; $i++) { $f = $argv[1] . "/rl-bulk-" . $i . ".json"; file_put_contents($f, "{}"); touch($f, time() - 90000); }' "$rl"
+count_bulk() { find "$rl" -name 'rl-bulk-*.json' | wc -l | tr -d ' '; }
+age "$rl/.last-cleanup" 700
+submit backlog-1
+if [ "$(count_bulk)" = 100 ]; then
+  echo "ok:   one pass deletes at most 2000 files"
+else
+  echo "FAIL: after one pass $(count_bulk) of 2100 backlog files are left (expected 100)"; fails=$((fails + 1))
+fi
+submit backlog-2
+if [ "$(count_bulk)" = 0 ]; then
+  echo "ok:   the next submission finishes the backlog without waiting 10 minutes"
+else
+  echo "FAIL: $(count_bulk) backlog files are left after the second pass"; fails=$((fails + 1))
+fi
+
+# A folder the cleanup cannot write to never blocks a submission (skipped when running as root).
+if [ "$(id -u)" != 0 ]; then
+  stale_file rl-site-eeee.json 90000
+  rm -f "$rl/.last-cleanup"
+  chmod 555 "$rl"
+  submit read-only
+  chmod 755 "$rl"
+  expect_kept rl-site-eeee.json 'a read-only folder: the submission is accepted and nothing is deleted'
+fi
+
 exit "$fails"

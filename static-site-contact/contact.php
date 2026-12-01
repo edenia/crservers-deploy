@@ -330,35 +330,57 @@ function rate_limit_file_path(string $clientIp, array $cfg): string
 /**
  * Deletes rate-limit files that nobody has written to for a full window. Every time in such a file has
  * expired, so it no longer limits anything and only keeps a hash of a visitor's IP on disk.
- * Runs when a submission arrives, at most once every $everySeconds (the marker file's mtime), so a busy
- * form does not scan the folder on every request. A form that gets no submissions cleans nothing.
+ * Runs on a submission that got past the honeypot, at most once every $everySeconds (the marker file's
+ * mtime), so a busy form does not scan the folder on every request. A form that gets no such submission
+ * cleans nothing.
+ * One pass deletes at most $maxDeletes files and stops after about a second, so a large backlog (an
+ * install that predates this cleanup) cannot make a visitor's request time out; a pass that stopped
+ * early leaves the marker due, and the next submission carries on.
  * Best effort: a failure here is ignored and never blocks the submission.
  */
-function rate_cleanup_stale_files(string $dir, int $now, int $window, int $everySeconds = 600): void
-{
+function rate_cleanup_stale_files(
+    string $dir,
+    int $now,
+    int $window,
+    int $everySeconds = 600,
+    int $maxDeletes = 2000
+): void {
     $marker = $dir . '/.last-cleanup';
     $last = @filemtime($marker);
     if ($last !== false && $last > $now - $everySeconds) {
         return;
     }
-    if (!@touch($marker, $now)) {
+    // A marker that exists but cannot be updated (wrong owner) would mean a scan on every request: skip.
+    // A marker that cannot be created (for example the account is out of inodes) must not stop the
+    // cleanup, which is what frees them.
+    if (!@touch($marker, $now) && $last !== false) {
         return;
     }
     $handle = @opendir($dir);
     if ($handle === false) {
         return;
     }
+    $deadline = microtime(true) + 1.0;
+    $deleted = 0;
+    $finished = true;
     while (($name = readdir($handle)) !== false) {
         if (!str_starts_with($name, 'rl-') || !str_ends_with($name, '.json')) {
             continue;
         }
+        if ($deleted >= $maxDeletes || microtime(true) > $deadline) {
+            $finished = false;
+            break;
+        }
         $path = $dir . '/' . $name;
         $mtime = @filemtime($path);
-        if ($mtime !== false && $mtime <= $now - $window) {
-            @unlink($path);
+        if ($mtime !== false && $mtime <= $now - $window && @unlink($path)) {
+            $deleted++;
         }
     }
     closedir($handle);
+    if (!$finished) {
+        @touch($marker, $now - $everySeconds);
+    }
 }
 
 /**

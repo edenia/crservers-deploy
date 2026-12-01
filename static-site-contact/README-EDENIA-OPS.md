@@ -51,7 +51,7 @@ ssh USER@HOST 'cd ~/DOMAIN/html && chmod +x install-on-server.sh && bash install
 
 - **Visitor IP and browser in the email.** Each email starts with the visitor's `IP:` and `UA:` (User-Agent) lines. For a site that must not receive them (for example after a privacy review), set `'include_client_details' => false` in that site's `smtp.config.php`. It must be the boolean `false`, and there is no env var for it. The submitted fields are unchanged. This only changes the email: the IP is still used for the per-IP rate limit and sent to Cloudflare for Turnstile verification.
 
-- **Rate-limit files.** `contact.php` keeps one small file per visitor IP in `.rate-limit/` next to it (the name has a SHA-256 hash of the IP, the content only timestamps). Installs up to v2.2.0 never delete them. Later releases delete files not written to for an hour, when a later submission arrives (checked at most every 10 minutes); the first submission after an upgrade clears the old backlog. A form that gets no submissions cleans nothing: if a site needs the files gone by a deadline, keep or add a scheduled job for that site.
+- **Rate-limit files.** `contact.php` keeps one small file per visitor IP in `.rate-limit/` next to it (the name has a SHA-256 hash of the IP, the content only timestamps). Installs up to v2.2.0 never delete them. Later releases delete files not written to for an hour, when a later submission passes the honeypot check (checked at most every 10 minutes). After an upgrade the old backlog goes 2000 files per submission. A form that gets no such submissions cleans nothing: if a site needs the files gone by a deadline, keep or add a scheduled job for that site.
 
 ## Smoke test
 
