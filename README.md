@@ -68,6 +68,12 @@ Your repository stays thin: one workflow file and four FTP secrets.
 
 The value for each secret, a dry run before the first real deploy, and the checklist for a Next.js site are in [Getting started](docs/getting-started.md).
 
+## Backend code (PHP)
+
+This is the preferred way to put server code (a PHP app, an API) on CR Servers hosting: the code lives in Git, every change can be reviewed, and the FTP password stays in GitHub. Add `backend: true` to the workflow and the checks below become strict.
+
+The caller workflow, the repository setup and what to do once on the server are in the [Backend code (PHP) guide](docs/backend-php.md).
+
 ## What it checks before uploading
 
 Every deploy runs these on the build output, before anything leaves the runner:
